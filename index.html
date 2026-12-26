@@ -44,7 +44,7 @@ button{cursor:pointer}.p{background:var(--ac);color:#fff;border-color:var(--ac)}
 <div class="card"><h2>Cartão emprestado (Maira, Rodiney, Cleyton)</h2><div class="m" style="margin-bottom:8px">Compras deles no seu cartão. 🟩 Pago (já te pagaram) · 🟥 Não pago. Não entram nas suas despesas nem no saldo.</div>
 <div class="row"><select id="tpe"><option>Maira</option><option>Rodiney</option><option>Cleyton</option></select><input id="tdesc" placeholder="Compra" style="flex:2 1 150px"><input id="tval" type="number" step="0.01" placeholder="Valor"><input id="tini" type="month"><input id="tpar" type="number" min="0" placeholder="Parcelas (0 = sem fim)"><button class="p" id="tadd">Adicionar</button></div>
 <div class="m" id="tres" style="margin:10px 0"></div><div id="tl"></div>
-<h2 style="margin-top:14px">Visão de nov/2026 a nov/2027</h2><div class="sc"><table><thead><tr><th>Mês</th><th>Maira</th><th>Rodiney</th><th>Cleyton</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<h2 style="margin-top:14px">Visão de nov/2026 a nov/2027</h2><div class="sc"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></div>
 <div class="g">
 <div class="card"><h2>Novo lançamento</h2><div class="row">
 <select id="ig"><option value="fixa">Despesa fixa</option><option value="parcela">Parcelada</option><option value="avulsa">À vista</option><option value="receita">Receita</option></select>
@@ -128,7 +128,10 @@ function render(){
   return`<div style="margin-bottom:10px"><b>${n}</b> <span class="m">Recebido <span class="r">${brl(r)}</span> · Falta receber <span class="d">${brl(f)}</span></span><div class="sc"><table><tbody>${rows}</tbody></table></div></div>`}).join("")||'<div class="m">Nenhum lançamento neste mês.</div>';
  $("tres").innerHTML=`Total do mês: recebido <b class="r">${brl(rc)}</b> · falta receber <b class="d">${brl(fr)}</b>`;
  const TY=m.slice(0,4);
- $("tb").innerHTML=Array.from({length:13},(_,k)=>{const t=2026*12+10+k,yy=Math.floor(t/12),mn=t%12+1,mm=yy+"-"+String(mn).padStart(2,"0");return`<tr data-m="${mm}" style="cursor:pointer${mm===m?";font-weight:700":""}"><td>${String(mn).padStart(2,"0")}/${yy}</td>${TP.map(n=>{const L=terc.filter(t=>t.pessoa===n&&ativo(t,mm));if(!L.length)return'<td class="m">-</td>';const tot=L.reduce((a,t)=>a+val(t,mm),0),ok=L.every(t=>pg(t,mm));return`<td><span class="cel ${ok?"cp":"cn"}" style="display:block">${brl(tot)}</span></td>`}).join("")}</tr>`}).join("");}
+ const MS=Array.from({length:13},(_,k)=>{const t=2026*12+10+k,yy=Math.floor(t/12),mn=t%12+1;return{yy,mn,mm:yy+"-"+String(mn).padStart(2,"0")}});
+ const hasP=(n,mm)=>terc.some(t=>t.pessoa===n&&ativo(t,mm)),AP=TP.filter(n=>MS.some(x=>hasP(n,x.mm))),lastP={};AP.forEach(n=>{lastP[n]=Math.max(...MS.map((x,k)=>hasP(n,x.mm)?k:-1))});
+ $("th").innerHTML="<tr><th>Mês</th>"+AP.map(n=>"<th>"+n+"</th>").join("")+"</tr>";
+ $("tb").innerHTML=MS.map((x,k)=>({x,k})).filter(o=>AP.some(n=>hasP(n,o.x.mm))).map(({x,k})=>`<tr data-m="${x.mm}" style="cursor:pointer${x.mm===m?";font-weight:700":""}"><td>${String(x.mn).padStart(2,"0")}/${x.yy}</td>${AP.map(n=>{const L=terc.filter(t=>t.pessoa===n&&ativo(t,x.mm));if(!L.length)return k>lastP[n]?"<td></td>":'<td class="m">-</td>';const tot=L.reduce((a,t)=>a+val(t,x.mm),0),ok=L.every(t=>pg(t,x.mm));return`<td><span class="cel ${ok?"cp":"cn"}" style="display:block">${brl(tot)}</span></td>`}).join("")}</tr>`).join("")||'<tr><td class="m">Nenhum lançamento.</td></tr>';}
  ["kr","ks","ke"].forEach(id=>$(id).closest(".card").style.display=document.body.dataset.r||p==="Regiane"?"none":"");
  ["pl","cb","tl"].forEach(id=>$(id).closest(".card").style.display=document.body.dataset.r||p==="Regiane"?"none":"");
  const Y=m.slice(0,4),MN=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],mk=k=>Y+"-"+String(k+1).padStart(2,"0");
