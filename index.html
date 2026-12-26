@@ -129,7 +129,7 @@ function render(){
  $("tres").innerHTML=`Total do mês: recebido <b class="r">${brl(rc)}</b> · falta receber <b class="d">${brl(fr)}</b>`;
  const TY=m.slice(0,4);
  const MS=Array.from({length:13},(_,k)=>{const t=2026*12+10+k,yy=Math.floor(t/12),mn=t%12+1;return{yy,mn,mm:yy+"-"+String(mn).padStart(2,"0")}});
- const hasP=(n,mm)=>terc.some(t=>t.pessoa===n&&ativo(t,mm)),AP=TP.filter(n=>MS.some(x=>hasP(n,x.mm))),lastP={};AP.forEach(n=>{lastP[n]=Math.max(...MS.map((x,k)=>hasP(n,x.mm)?k:-1))});
+ const hasP=(n,mm)=>terc.some(t=>t.pessoa===n&&ativo(t,mm)),AP=TP.filter(n=>MS.some(x=>x.mm>=m&&hasP(n,x.mm))),lastP={};AP.forEach(n=>{lastP[n]=Math.max(...MS.map((x,k)=>hasP(n,x.mm)?k:-1))});
  $("th").innerHTML="<tr><th>Mês</th>"+AP.map(n=>"<th>"+n+"</th>").join("")+"</tr>";
  $("tb").innerHTML=MS.map((x,k)=>({x,k})).filter(o=>AP.some(n=>hasP(n,o.x.mm))).map(({x,k})=>`<tr data-m="${x.mm}" style="cursor:pointer${x.mm===m?";font-weight:700":""}"><td>${String(x.mn).padStart(2,"0")}/${x.yy}</td>${AP.map(n=>{const L=terc.filter(t=>t.pessoa===n&&ativo(t,x.mm));if(!L.length)return k>lastP[n]?"<td></td>":'<td class="m">-</td>';const tot=L.reduce((a,t)=>a+val(t,x.mm),0),ok=L.every(t=>pg(t,x.mm));return`<td><span class="cel ${ok?"cp":"cn"}" style="display:block">${brl(tot)}</span></td>`}).join("")}</tr>`).join("")||'<tr><td class="m">Nenhum lançamento.</td></tr>';}
  ["kr","ks","ke"].forEach(id=>$(id).closest(".card").style.display=document.body.dataset.r||p==="Regiane"?"none":"");
